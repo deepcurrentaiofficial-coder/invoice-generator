@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Invoice &amp; Quote Generator — No Signup, Print to PDF</title>
+<meta name="description" content="Make a clean invoice or quote/estimate in about a minute. Free, no signup, nothing uploaded — your data stays in your browser. Print or save as PDF.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Free Invoice &amp; Quote Generator">
+<meta property="og:description" content="No signup. Nothing uploaded. Fill it in, preview, print or save as PDF.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://deepcurrentaiofficial-coder.github.io/invoice-generator/">
+<meta property="og:url" content="https://deepcurrentaiofficial-coder.github.io/invoice-generator/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Free Invoice & Quote Generator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free invoice and quote generator with no signup and no uploads. Preview, print, or save as PDF."}</script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Arial,sans-serif;margin:0;background:#0f1419;color:#f2f2f2;line-height:1.5}
+main{max-width:900px;margin:auto;padding:20px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:.2em 0}
+label{display:block;font-weight:600;margin-top:12px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 4px;border-radius:8px;border:1px solid #5a6a7a;background:#1a222c;color:#fff;font:inherit}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
+button{background:#f5c542;color:#111;border:0;padding:13px 20px;border-radius:8px;font-weight:700;cursor:pointer;margin:14px 8px 0 0;font:inherit}
+.hint,.muted{color:#c8d2dc;font-size:.95rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+#out{background:#fff;color:#111;padding:28px;border-radius:10px;margin-top:22px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+section{margin-top:32px}h2{font-size:1.25rem}
+@media print{body{background:#fff}main>*{display:none!important}#out{display:block!important;margin:0;padding:0;border-radius:0}}
+</style></head>
+<body><main>
+<h1>Free Invoice &amp; Quote Generator</h1>
+<p><strong>No signup. Nothing is uploaded</strong> — this page runs entirely in your browser, so your client and pricing details never leave your device. Fill it in, check the preview, then print or save as PDF.</p>
+<form id="f" autocomplete="off">
+<div class="row">
+<div>
+<label for="biz">Your business</label><input id="biz" placeholder="Your Business LLC">
+<label for="client">Client</label><input id="client" placeholder="Client name">
+</div>
+<div>
+<label for="type">Type</label><select id="type"><option>Invoice</option><option>Quote / Estimate</option></select>
+<label for="num">Number</label><input id="num" value="001" inputmode="numeric">
+<label for="due">Due / valid until</label><input id="due" type="date">
+</div></div>
+<label for="items">Items — one per line: description | qty | price</label>
+<textarea id="items" rows="5">Labor | 2 | 75
+Materials | 1 | 40</textarea>
+<p class="hint">Example: <code>Roof repair | 1 | 450</code>. Totals update as you type.</p>
+<label for="tax">Tax %</label><input id="tax" type="number" value="0" min="0" step="0.1" inputmode="decimal">
+<label for="notes">Notes / payment terms</label>
+<textarea id="notes" rows="2">Thank you for your business. Payment due on receipt unless agreed in writing.</textarea>
+<button type="button" id="previewBtn">Preview</button>
+<button type="button" id="printBtn">Print / Save PDF</button>
+</form>
+<div id="out" aria-live="polite" aria-label="Invoice preview"></div>
+<section aria-labelledby="faq"><h2 id="faq">Questions</h2>
+<h3>Is it really free?</h3><p class="muted">Yes. No account, no watermark, no trial. The free generator stays free.</p>
+<h3>Where does my data go?</h3><p class="muted">Nowhere. There is no server upload, tracking form, or account — closing the tab clears what you typed.</p>
+<h3>How do I send it to a client?</h3><p class="muted">Tap Print / Save PDF, save the PDF, then attach it to your usual email or message. On a phone, use Share → Print if the button opens your print sheet.</p>
+<h3>Invoice or quote?</h3><p class="muted">Use a quote/estimate before work starts so the client approves the price; switch to invoice when payment is due. Keep the same number so both documents match.</p>
+<h3>Will there be a paid version?</h3><p class="muted">The core generator is free and stays free. Optional paid templates, business-document packs, or done-for-you setup help may be offered later; nothing is sold or collected on this page today.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toFixed(2);
+function render(){
+  let sub=0,rows='';
+  $('items').value.split('\n').filter(l=>l.trim()).forEach(l=>{
+    const p=l.split('|').map(x=>x.trim());
+    const q=parseFloat(p[1])||1, pr=parseFloat(p[2])||0;
+    sub+=q*pr;
+    rows+=(p[0]||'Item')+'  x'+q+'  '+money(pr)+'  =  '+money(q*pr)+'\n';
+  });
+  const tax=sub*(parseFloat($('tax').value)||0)/100;
+  $('out').textContent=
+    $('type').value.toUpperCase()+' #'+$('num').value+'\n'+
+    ($('biz').value||'Your business')+'\n'+
+    'Bill to: '+($('client').value||'Client')+'\n'+
+    ($('due').value?'Due/valid: '+$('due').value+'\n':'')+
+    '\n'+rows+
+    '\nSubtotal: '+money(sub)+'\nTax: '+money(tax)+'\nTOTAL: '+money(sub+tax)+
+    '\n\n'+$('notes').value;
+}
+$('f').addEventListener('input',render);
+$('previewBtn').addEventListener('click',()=>{render();$('out').scrollIntoView({behavior:'smooth',block:'start'})});
+$('printBtn').addEventListener('click',()=>{render();window.print()});
+render();
+</script></body></html>

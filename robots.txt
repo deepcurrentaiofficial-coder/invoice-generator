@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deepcurrentaiofficial-coder.github.io/invoice-generator/sitemap.xml
